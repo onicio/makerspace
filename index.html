@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pathogen Harmonics — ICD-11 as Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;overflow-x:hidden;}
+body{
+  font-family:'Inter',system-ui,sans-serif;font-weight:300;
+  background:
+    radial-gradient(ellipse at 20% 20%,rgba(120,60,200,.55) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 80%,rgba(30,90,200,.5) 0%,transparent 50%),
+    radial-gradient(ellipse at 60% 10%,rgba(200,60,120,.35) 0%,transparent 40%),
+    radial-gradient(ellipse at 10% 80%,rgba(20,160,200,.3) 0%,transparent 40%),
+    linear-gradient(135deg,#050510 0%,#0a0818 50%,#060512 100%);
+  background-attachment:fixed;color:#e8e8f8;
+}
+
+/* Animated background orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+.orb1{width:500px;height:500px;background:rgba(100,50,200,.25);top:-100px;left:-100px;animation:orb1 18s ease-in-out infinite alternate;}
+.orb2{width:400px;height:400px;background:rgba(30,80,220,.2);bottom:-80px;right:-80px;animation:orb2 22s ease-in-out infinite alternate;}
+.orb3{width:300px;height:300px;background:rgba(180,50,120,.18);top:40%;left:60%;animation:orb3 15s ease-in-out infinite alternate;}
+@keyframes orb1{to{transform:translate(80px,120px) scale(1.15);}}
+@keyframes orb2{to{transform:translate(-100px,-80px) scale(1.2);}}
+@keyframes orb3{to{transform:translate(-120px,80px) scale(.85);}}
+
+/* Glass mixin helpers */
+.glass{
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(24px) saturate(1.4);
+  -webkit-backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.12);
+}
+.glass-strong{
+  background:rgba(255,255,255,.09);
+  backdrop-filter:blur(40px) saturate(1.6);
+  -webkit-backdrop-filter:blur(40px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.15);
+}
+
+/* ══ LANDING ═══════════════════════════════════════ */
+#landing{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  padding:1.5rem 1rem;
+  transition:opacity .8s ease,visibility .8s;
+}
+#landing.out{opacity:0;visibility:hidden;pointer-events:none;}
+
+.panel{
+  position:relative;z-index:1;
+  max-width:800px;width:100%;
+  max-height:92vh;overflow-y:auto;
+  border-radius:24px;
+  background:rgba(255,255,255,.07);
+  backdrop-filter:blur(48px) saturate(1.7);
+  -webkit-backdrop-filter:blur(48px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.04) inset,
+    0 2px 0 rgba(255,255,255,.1) inset,
+    0 32px 64px rgba(0,0,0,.55),
+    0 8px 24px rgba(0,0,0,.35);
+}
+.panel-inner{padding:3rem 3.5rem 2.5rem;}
+
+/* scrollbar inside panel */
+.panel::-webkit-scrollbar{width:4px;}
+.panel::-webkit-scrollbar-track{background:transparent;}
+.panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:4px;}
+
+.land-hd{text-align:center;margin-bottom:2.5rem;}
+.land-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:56px;height:56px;margin-bottom:1.3rem;
+  border-radius:14px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 4px 20px rgba(120,80,220,.3);
+  font-size:1.6rem;
+}
+.land-title{
+  font-family:'IM Fell English',Georgia,serif;
+  font-size:clamp(2rem,5vw,3rem);font-weight:400;
+  background:linear-gradient(135deg,#e8e0ff 0%,#c4b8ff 40%,#a0b8ff 70%,#80d8ff 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;line-height:1.1;margin-bottom:.4rem;
+}
+.land-title em{font-style:italic;}
+.land-sub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.55rem;letter-spacing:.28em;text-transform:uppercase;
+  color:rgba(180,170,220,.5);margin-top:.7rem;
+}
+.divider{
+  display:flex;align-items:center;gap:10px;
+  margin:1.8rem 0;
+}
+.div-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);}
+.div-gem{
+  width:7px;height:7px;transform:rotate(45deg);flex-shrink:0;
+  background:linear-gradient(135deg,rgba(180,140,255,.6),rgba(100,160,255,.6));
+  box-shadow:0 0 8px rgba(160,120,255,.5);
+}
+
+/* Sections */
+.land-sect{margin-bottom:2rem;}
+.land-sect h2{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;
+  color:rgba(160,140,255,.7);margin-bottom:.8rem;
+  padding-bottom:.4rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.land-sect p{font-size:.88rem;line-height:1.9;color:rgba(220,215,240,.75);}
+.land-sect p+p{margin-top:.75rem;}
+.land-sect strong{color:rgba(220,215,240,.95);font-weight:500;}
+
+/* Table */
+.tbl-wrap{
+  margin-top:1rem;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.03);
+}
+.map-table{width:100%;border-collapse:collapse;font-size:.77rem;}
+.map-table thead th{
+  font-family:'IBM Plex Mono',monospace;font-size:.5rem;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(160,140,255,.6);
+  padding:.6rem .85rem;text-align:left;
+  background:rgba(255,255,255,.05);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.map-table tbody td{
+  padding:.45rem .85rem;color:rgba(210,205,235,.75);
+  border-bottom:1px solid rgba(255,255,255,.05);
+  line-height:1.5;vertical-align:top;
+}
+.map-table tbody tr:last-child td{border-bottom:none;}
+.map-table tbody tr:hover td{background:rgba(255,255,255,.03);}
+.tk{font-family:'IBM Plex Mono',monospace;font-size:.66rem;font-weight:500;white-space:nowrap;color:rgba(200,195,240,.9);}
+.tw{font-style:italic;font-size:.72rem;color:rgba(160,155,200,.65);}
+.sep td{border-top:1px solid rgba(255,255,255,.1)!important;}
+.pdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.db{background:#5aaeff;box-shadow:0 0 5px rgba(90,174,255,.5);}
+.dv{background:#b48eff;box-shadow:0 0 5px rgba(180,142,255,.5);}
+.df{background:#3dd6a3;box-shadow:0 0 5px rgba(61,214,163,.5);}
+.dp{background:#ffb060;box-shadow:0 0 5px rgba(255,176,96,.5);}
+.dpr{background:#ff7474;box-shadow:0 0 5px rgba(255,116,116,.5);}
+
+/* Enter button */
+.land-footer{text-align:center;padding-top:2rem;margin-top:1.5rem;border-top:1px solid rgba(255,255,255,.08);}
+.enter-btn{
+  font-family:'Inter',sans-serif;font-size:.9rem;font-weight:400;
+  letter-spacing:.06em;color:#fff;
+  padding:.85rem 3rem;
+  border:none;cursor:pointer;border-radius:50px;
+  background:linear-gradient(135deg,rgba(120,80,240,.7) 0%,rgba(80,120,240,.7) 50%,rgba(60,160,220,.7) 100%);
+  backdrop-filter:blur(12px);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.18) inset,
+    0 1px 0 rgba(255,255,255,.25) inset,
+    0 8px 24px rgba(100,60,200,.45),
+    0 2px 8px rgba(0,0,0,.3);
+  transition:all .2s ease;
+}
+.enter-btn:hover{
+  background:linear-gradient(135deg,rgba(140,100,255,.8) 0%,rgba(100,140,255,.8) 50%,rgba(80,180,240,.8) 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 1px 0 rgba(255,255,255,.3) inset,0 12px 32px rgba(100,60,220,.55),0 2px 8px rgba(0,0,0,.3);
+  transform:translateY(-1px);
+}
+.enter-btn:active{transform:translateY(1px);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 4px 12px rgba(80,40,180,.4);}
+.land-fn{margin-top:.9rem;font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.1em;color:rgba(160,155,200,.35);}
+
+/* ══ APP ════════════════════════════════════════════ */
+#app{display:none;min-height:100vh;position:relative;z-index:1;}
+#app.on{display:block;}
+
+/* Header */
+.app-hd{
+  padding:1.1rem 2rem;
+  background:rgba(255,255,255,.05);
+  backdrop-filter:blur(32px);
+  -webkit-backdrop-filter:blur(32px);
+  border-bottom:1px solid rgba(255,255,255,.1);
+  position:relative;z-index:10;
+}
+.app-hd-inner{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
+.app-title{
+  font-family:'IM Fell English',serif;font-size:1.3rem;font-weight:400;
+  background:linear-gradient(135deg,#d8d0ff,#a0b8ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.app-title em{font-style:italic;}
+.app-sub{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(160,150,210,.4);margin-top:2px;}
+.back-btn{
+  margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:.52rem;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(180,170,230,.6);
+  padding:.4rem 1rem;cursor:pointer;border-radius:20px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(10px);
+  transition:all .15s;
+}
+.back-btn:hover{color:rgba(220,215,255,.9);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.1);}
+
+/* Viz section */
+.viz-sec{padding:1.8rem 2rem 1.4rem;position:relative;z-index:1;}
+.viz-inner{max-width:1320px;margin:0 auto;}
+
+/* Bezel - glass version */
+.bezel{
+  border-radius:20px;padding:16px 16px 13px;
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(32px) saturate(1.5);
+  -webkit-backdrop-filter:blur(32px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.05) inset,
+    0 2px 0 rgba(255,255,255,.08) inset,
+    0 16px 48px rgba(0,0,0,.45),
+    0 4px 16px rgba(0,0,0,.25);
+}
+.bezel-toprow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.bezel-lbl{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.24em;text-transform:uppercase;color:rgba(160,150,210,.3);}
+
+/* Screen */
+.screen-frame{
+  background:rgba(0,0,0,.6);border-radius:10px;padding:4px;
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:inset 0 2px 12px rgba(0,0,0,.8);
+}
+.screen{position:relative;border-radius:7px;overflow:hidden;height:320px;background:#020408;}
+.screen::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(0,0,0,.14) 3px,rgba(0,0,0,.14) 4px);}
+.screen::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.55) 100%);}
+
+#specCanvas,#waveCanvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:1;}
+#waveCanvas{display:none;z-index:2;}
+
+.freq-ax{position:absolute;left:8px;top:8px;bottom:8px;z-index:6;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;}
+.freq-tick{font-family:'IBM Plex Mono',monospace;font-size:.44rem;color:rgba(100,200,255,.25);line-height:1;}
+#guides{position:absolute;inset:0;z-index:6;pointer-events:none;}
+.g-line{position:absolute;left:0;right:0;height:1px;}
+.g-label{position:absolute;right:8px;transform:translateY(-50%);font-family:'IBM Plex Mono',monospace;font-size:.5rem;white-space:nowrap;opacity:.7;text-shadow:0 0 6px currentColor;}
+.screen-ov{position:absolute;top:12px;left:48px;z-index:7;pointer-events:none;}
+.ov-chord{font-family:'IM Fell English',serif;font-size:.95rem;opacity:0;transition:opacity .35s;text-shadow:0 0 12px currentColor;}
+.ov-chord.on{opacity:1;}
+.ov-sub{font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:rgba(100,220,255,.5);opacity:0;transition:opacity .35s;margin-top:3px;}
+.ov-sub.on{opacity:1;}
+.screen-idle{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.screen-idle span{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(80,160,255,.3);animation:idle 2.8s ease-in-out infinite;}
+@keyframes idle{0%,100%{opacity:.3;}50%{opacity:.8;}}
+
+/* Toggle */
+.osc-ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:11px;flex-wrap:wrap;gap:8px;}
+.viz-toggle{
+  display:flex;gap:2px;padding:3px;border-radius:20px;
+  background:rgba(0,0,0,.3);
+  border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(8px);
+}
+.viz-btn{
+  font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 14px;border:none;border-radius:16px;cursor:pointer;
+  display:flex;align-items:center;gap:6px;
+  background:transparent;color:rgba(160,155,200,.4);transition:all .15s;
+}
+.viz-btn:hover{color:rgba(200,195,240,.7);}
+.viz-btn.act{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.15);
+  color:rgba(220,215,245,.9);
+  box-shadow:0 2px 8px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.06) inset;
+}
+.led{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:rgba(255,255,255,.1);transition:all .2s;}
+.viz-btn.act .led{background:#39ff6a;box-shadow:0 0 6px rgba(57,255,106,.9),0 0 14px rgba(57,255,106,.4);}
+.now-pl{font-family:'IBM Plex Mono',monospace;font-size:.54rem;color:rgba(160,155,200,.3);letter-spacing:.06em;transition:color .3s;}
+.now-pl.on{color:rgba(210,205,240,.7);}
+
+/* Filter bar */
+.filter-bar{
+  padding:.75rem 2rem;
+  background:rgba(255,255,255,.04);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  position:sticky;top:0;z-index:10;
+}
+.fb-inner{max-width:1320px;margin:0 auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.fb-lbl{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(160,155,200,.35);margin-right:4px;}
+.fb{
+  font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.07em;
+  padding:4px 12px;border-radius:16px;cursor:pointer;transition:all .12s;
+  border:1px solid rgba(255,255,255,.08);
+  color:rgba(160,155,200,.4);
+  background:rgba(255,255,255,.04);
+}
+.fb:hover{color:rgba(200,195,240,.8);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.07);}
+.fb.on{color:rgba(220,215,245,.9);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.1);box-shadow:0 2px 8px rgba(0,0,0,.2);}
+.fb.bacterial.on{color:#5aaeff;border-color:rgba(90,174,255,.4);background:rgba(90,174,255,.1);box-shadow:0 0 12px rgba(90,174,255,.15);}
+.fb.viral.on{color:#b48eff;border-color:rgba(180,142,255,.4);background:rgba(180,142,255,.1);box-shadow:0 0 12px rgba(180,142,255,.15);}
+.fb.fungal.on{color:#3dd6a3;border-color:rgba(61,214,163,.4);background:rgba(61,214,163,.1);box-shadow:0 0 12px rgba(61,214,163,.15);}
+.fb.parasitic.on{color:#ffb060;border-color:rgba(255,176,96,.4);background:rgba(255,176,96,.1);box-shadow:0 0 12px rgba(255,176,96,.15);}
+.fb.prion.on{color:#ff7474;border-color:rgba(255,116,116,.4);background:rgba(255,116,116,.1);box-shadow:0 0 12px rgba(255,116,116,.15);}
+
+/* Grid */
+.grid-sec{padding:1.4rem 2rem 4rem;position:relative;z-index:1;}
+.grid-inner{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px;}
+
+/* Card */
+.card{
+  position:relative;cursor:pointer;border-radius:14px;overflow:hidden;
+  background:rgba(255,255,255,.055);
+  backdrop-filter:blur(24px) saturate(1.3);
+  -webkit-backdrop-filter:blur(24px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 4px 16px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.06) inset;
+  transition:all .18s ease;
+}
+.card:hover{
+  background:rgba(255,255,255,.085);
+  border-color:rgba(255,255,255,.18);
+  transform:translateY(-3px);
+  box-shadow:0 12px 32px rgba(0,0,0,.38),0 1px 0 rgba(255,255,255,.09) inset;
+}
+.card.playing{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.09);}
+
+/* Top gloss strip */
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.2) 50%,transparent 100%);
+}
+/* Left accent stripe */
+.card-stripe{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:14px 0 0 14px;}
+.card.bacterial .card-stripe{background:linear-gradient(180deg,rgba(90,174,255,.9),rgba(90,174,255,.3));box-shadow:0 0 12px rgba(90,174,255,.4);}
+.card.viral .card-stripe{background:linear-gradient(180deg,rgba(180,142,255,.9),rgba(180,142,255,.3));box-shadow:0 0 12px rgba(180,142,255,.4);}
+.card.fungal .card-stripe{background:linear-gradient(180deg,rgba(61,214,163,.9),rgba(61,214,163,.3));box-shadow:0 0 12px rgba(61,214,163,.4);}
+.card.parasitic .card-stripe{background:linear-gradient(180deg,rgba(255,176,96,.9),rgba(255,176,96,.3));box-shadow:0 0 12px rgba(255,176,96,.4);}
+.card.prion .card-stripe{background:linear-gradient(180deg,rgba(255,116,116,.9),rgba(255,116,116,.3));box-shadow:0 0 12px rgba(255,116,116,.4);}
+
+.card-body{padding:.9rem .9rem .8rem 1.3rem;}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.card-code{font-family:'IBM Plex Mono',monospace;font-size:.52rem;font-weight:500;letter-spacing:.14em;color:rgba(180,170,220,.45);}
+.card-btn{width:22px;height:22px;border-radius:50%;border:1px solid;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,.08);transition:all .15s;opacity:.4;}
+.card:hover .card-btn{opacity:1;}
+.card.playing .card-btn{opacity:1;animation:pulse .65s ease-in-out infinite alternate;}
+@keyframes pulse{to{transform:scale(1.18);}}
+.card-btn svg{width:7px;height:7px;fill:currentColor;margin-left:1px;}
+.card.bacterial .card-btn{border-color:rgba(90,174,255,.5);color:#5aaeff;}
+.card.viral .card-btn{border-color:rgba(180,142,255,.5);color:#b48eff;}
+.card.fungal .card-btn{border-color:rgba(61,214,163,.5);color:#3dd6a3;}
+.card.parasitic .card-btn{border-color:rgba(255,176,96,.5);color:#ffb060;}
+.card.prion .card-btn{border-color:rgba(255,116,116,.5);color:#ff7474;}
+
+.card-name{font-size:.9rem;font-weight:400;line-height:1.3;color:rgba(230,225,248,.9);margin-bottom:7px;}
+.card-chord{font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:500;margin-bottom:2px;}
+.card.bacterial .card-chord{color:#5aaeff;text-shadow:0 0 10px rgba(90,174,255,.3);}
+.card.viral .card-chord{color:#b48eff;text-shadow:0 0 10px rgba(180,142,255,.3);}
+.card.fungal .card-chord{color:#3dd6a3;text-shadow:0 0 10px rgba(61,214,163,.3);}
+.card.parasitic .card-chord{color:#ffb060;text-shadow:0 0 10px rgba(255,176,96,.3);}
+.card.prion .card-chord{color:#ff7474;text-shadow:0 0 10px rgba(255,116,116,.3);}
+
+.card-notes{font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:rgba(160,155,200,.45);letter-spacing:.08em;margin-bottom:2px;}
+.card-scale{font-size:.62rem;color:rgba(160,155,200,.45);font-style:italic;margin-bottom:8px;}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.tag{font-family:'IBM Plex Mono',monospace;font-size:.44rem;letter-spacing:.05em;text-transform:uppercase;padding:2px 7px;border:1px solid rgba(255,255,255,.1);color:rgba(160,155,200,.5);border-radius:10px;background:rgba(255,255,255,.04);}
+.card-prog{position:absolute;bottom:0;left:0;height:2px;width:0%;border-radius:0 0 14px 14px;}
+.card.bacterial .card-prog{background:linear-gradient(90deg,rgba(90,174,255,.4),rgba(90,174,255,.9));}
+.card.viral .card-prog{background:linear-gradient(90deg,rgba(180,142,255,.4),rgba(180,142,255,.9));}
+.card.fungal .card-prog{background:linear-gradient(90deg,rgba(61,214,163,.4),rgba(61,214,163,.9));}
+.card.parasitic .card-prog{background:linear-gradient(90deg,rgba(255,176,96,.4),rgba(255,176,96,.9));}
+.card.prion .card-prog{background:linear-gradient(90deg,rgba(255,116,116,.4),rgba(255,116,116,.9));}
+
+/* Footer / authorship */
+.app-ft{
+  text-align:center;padding:2rem 2rem;
+  border-top:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.03);
+  backdrop-filter:blur(12px);
+  position:relative;z-index:1;
+}
+.ft-author{
+  font-family:'IM Fell English',serif;font-size:1rem;font-weight:400;font-style:italic;
+  background:linear-gradient(135deg,#d8d0ff,#a0b8ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:.4rem;
+}
+.ft-meta{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(160,155,200,.3);}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px;}
+
+@media(max-width:640px){
+  .panel-inner{padding:2rem 1.5rem;}
+  .app-hd,.viz-sec,.grid-sec,.filter-bar{padding-left:1rem;padding-right:1rem;}
+}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="panel">
+    <div class="panel-inner">
+      <div class="land-hd">
+        <div class="land-icon">&#x2669;</div>
+        <h1 class="land-title">Pathogen<br><em>Harmonics</em></h1>
+        <div class="land-sub">ICD-11 &middot; Chapter I &middot; Western Music Theory</div>
+        <div class="divider"><div class="div-line"></div><div class="div-gem"></div><div class="div-line"></div></div>
+      </div>
+
+      <div class="land-sect">
+        <h2>What is this?</h2>
+        <p>Every infectious disease in the ICD-11 (International Classification of Diseases, 11th revision, published by the WHO) has been assigned a musical chord drawn from western tonal and modal harmony. The assignment follows a three-layer system: the pathogen type determines the scale family, the transmission route determines the chord quality, and the clinical severity determines the degree of harmonic extension.</p>
+        <p>The result is an acoustic taxonomy. Diseases that sound stable and resolved tend to be mild and bacterial. Diseases that sound tense, dissonant, or suspended tend to be viral, vector-borne, or fatal. Prion diseases map to the whole-tone scale &mdash; no tonal center, no resolution, no cure.</p>
+      </div>
+
+      <div class="land-sect">
+        <h2>The Mapping Logic</h2>
+        <div class="tbl-wrap">
+          <table class="map-table">
+            <thead><tr><th style="width:19%">Dimension</th><th style="width:27%">ICD-11 property</th><th style="width:26%">Musical result</th><th>Reasoning</th></tr></thead>
+            <tbody>
+              <tr><td class="tk" rowspan="5">Scale family</td><td><span class="pdot db"></span>Bacterial</td><td>Major scales</td><td class="tw">Known, structured, usually treatable</td></tr>
+              <tr><td><span class="pdot dv"></span>Viral</td><td>Natural minor / Aeolian</td><td class="tw">Evasive, mutating &mdash; unresolved</td></tr>
+              <tr><td><span class="pdot df"></span>Fungal</td><td>Dorian / Phrygian modes</td><td class="tw">Opportunistic, ambiguous tonal identity</td></tr>
+              <tr><td><span class="pdot dp"></span>Parasitic</td><td>Harmonic / Double harmonic minor</td><td class="tw">Complex lifecycles, exotic intervals</td></tr>
+              <tr><td><span class="pdot dpr"></span>Prion</td><td>Whole-tone scale</td><td class="tw">No tonal center. No resolution. No cure.</td></tr>
+              <tr class="sep"><td class="tk" rowspan="5">Chord quality</td><td>Airborne</td><td>Major</td><td class="tw">Open, expansive transmission</td></tr>
+              <tr><td>Direct contact</td><td>Minor</td><td class="tw">Close, contained</td></tr>
+              <tr><td>Vector-borne</td><td>Diminished</td><td class="tw">Unstable &mdash; requires intermediary host</td></tr>
+              <tr><td>Bloodborne</td><td>Augmented</td><td class="tw">Maximum tension interval</td></tr>
+              <tr><td>Foodborne / waterborne</td><td>Suspended sus2/sus4</td><td class="tw">Neither major nor minor &mdash; pure tension</td></tr>
+              <tr class="sep"><td class="tk" rowspan="5">Extension</td><td>Self-limiting / mild</td><td>Triad</td><td class="tw">Complete, no excess</td></tr>
+              <tr><td>Moderate / treatable</td><td>7th chord</td><td class="tw">Wants resolution but finds it</td></tr>
+              <tr><td>Severe / hospitalization</td><td>9th chord</td><td class="tw">Extended, layered tension</td></tr>
+              <tr><td>Life-threatening</td><td>11th with alterations</td><td class="tw">Clustered dissonance</td></tr>
+              <tr><td>Pandemic / no treatment</td><td>13th &flat;9 &sharp;11 &flat;13</td><td class="tw">Maximum tension, no resolution</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="land-sect">
+        <h2>What the visualisations show</h2>
+        <p>Each chord is synthesised in real time using the Web Audio API &mdash; two stacked oscillators (sine + triangle wave, 1.4 cents detuned) through a procedurally generated reverb. Notes stagger by 44&thinsp;ms so the chord opens like a slow arpeggio.</p>
+        <p>The <strong>spectrogram</strong> is a rolling frequency-time waterfall (0&ndash;1&thinsp;000&thinsp;Hz, magma colormap). Guide lines mark each chord tone; triangle waves show odd harmonics at 3&times;, 5&times;, 7&times; each fundamental. The <strong>waveform</strong> view shows the time-domain signal in phosphor oscilloscope style.</p>
+      </div>
+
+      <div class="land-footer">
+        <button class="enter-btn" id="enterBtn">Enter the Laboratory</button>
+        <div class="land-fn">23 diseases &middot; 5 pathogen families &middot; Audio synthesised in your browser &middot; No data sent anywhere</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="app-hd">
+    <div class="app-hd-inner">
+      <div>
+        <div class="app-title">Pathogen <em>Harmonics</em></div>
+        <div class="app-sub">ICD-11 &middot; Chapter I &middot; Infectious Diseases as Western Chords</div>
+      </div>
+      <button class="back-btn" id="backBtn">&larr; About</button>
+    </div>
+  </header>
+
+  <section class="viz-sec">
+    <div class="viz-inner">
+      <div class="bezel">
+        <div class="bezel-toprow">
+          <span class="bezel-lbl">frequency analyser &middot; 0 &ndash; 1 000 Hz</span>
+          <span class="bezel-lbl">pathogen harmonics &middot; mk.i</span>
+        </div>
+        <div class="screen-frame">
+          <div class="screen">
+            <canvas id="specCanvas"></canvas>
+            <canvas id="waveCanvas"></canvas>
+            <div class="freq-ax" id="freqAx"></div>
+            <div id="guides"></div>
+            <div class="screen-ov">
+              <div class="ov-chord" id="ovChord"></div>
+              <div class="ov-sub" id="ovSub"></div>
+            </div>
+            <div class="screen-idle" id="scIdle"><span>awaiting signal &mdash; select a disease card below</span></div>
+          </div>
+        </div>
+        <div class="osc-ctrl">
+          <div class="viz-toggle">
+            <button class="viz-btn act" data-v="spec"><span class="led"></span>spectrum</button>
+            <button class="viz-btn" data-v="wave"><span class="led"></span>waveform</button>
+          </div>
+          <div class="now-pl" id="nowPl">&mdash; no signal &mdash;</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <div class="fb-inner">
+      <span class="fb-lbl">Pathogen</span>
+      <button class="fb on" data-t="all">all</button>
+      <button class="fb bacterial" data-t="bacterial">bacterial</button>
+      <button class="fb viral" data-t="viral">viral</button>
+      <button class="fb fungal" data-t="fungal">fungal</button>
+      <button class="fb parasitic" data-t="parasitic">parasitic</button>
+      <button class="fb prion" data-t="prion">prion</button>
+    </div>
+  </div>
+
+  <section class="grid-sec">
+    <div class="grid-inner" id="grid"></div>
+  </section>
+
+  <footer class="app-ft">
+    <div class="ft-author">Onicio B Leal Neto</div>
+    <div class="ft-meta">ICD-11 Chapter I &middot; Pathogen &rarr; scale &middot; Transmission &rarr; chord quality &middot; Severity &rarr; extension</div>
+  </footer>
+</div>
+
+<script>
+const DS=[
+  {code:'1D40',name:'Common cold',p:'viral',tr:'airborne',sv:'mild',chord:'C major',scale:'C Major',notes:['C4','E4','G4'],freqs:[261.63,329.63,392.00],dur:2.2},
+  {code:'1E32',name:'Influenza with pneumonia',p:'viral',tr:'airborne',sv:'severe',chord:'A min/maj9',scale:'A Harmonic Minor',notes:['A3','C4','E4','G\u266f4','B4'],freqs:[220.00,261.63,329.63,415.30,493.88],dur:3.0},
+  {code:'1B10',name:'Tuberculosis, pulmonary',p:'bacterial',tr:'airborne',sv:'chronic \u00b7 severe',chord:'F maj11',scale:'F Major',notes:['F3','A3','C4','E4','G4','B\u266d4'],freqs:[174.61,220.00,261.63,329.63,392.00,466.16],dur:3.5},
+  {code:'1F40',name:'Malaria, falciparum',p:'parasitic',tr:'vector-borne',sv:'life-threatening',chord:'D dim/maj7',scale:'D Double Harmonic',notes:['D4','F4','A\u266d4','C\u266f5'],freqs:[293.66,349.23,415.30,554.37],dur:3.0},
+  {code:'1C82',name:'Rabies',p:'viral',tr:'direct contact',sv:'fatal',chord:'B\u266d aug13 \u266d9 \u266f11',scale:'B\u266d Whole-Tone',notes:['B\u266d3','D4','F\u266f4','A4','B4','E5'],freqs:[233.08,293.66,369.99,440.00,493.88,659.25],dur:4.0},
+  {code:'1C62',name:'HIV disease',p:'viral',tr:'bloodborne',sv:'chronic \u00b7 severe',chord:'E aug/maj9',scale:'E Phrygian',notes:['E3','G\u266f3','C4','D\u266f4','F\u266f4'],freqs:[164.81,207.65,261.63,311.13,369.99],dur:3.5},
+  {code:'1A00',name:'Cholera',p:'bacterial',tr:'waterborne',sv:'acute \u00b7 severe',chord:'G sus4/9',scale:'G Major',notes:['G3','C4','D4','F4','A4'],freqs:[196.00,261.63,293.66,349.23,440.00],dur:2.5},
+  {code:'RA01',name:'COVID-19',p:'viral',tr:'airborne',sv:'variable',chord:'C\u266f min11',scale:'C\u266f Natural Minor',notes:['C\u266f4','E4','G\u266f4','B4','D\u266f5','F\u266f5'],freqs:[277.18,329.63,415.30,493.88,622.25,739.99],dur:3.5},
+  {code:'1D2Z',name:'Dengue fever',p:'viral',tr:'vector-borne',sv:'severe',chord:'F\u266f dim7',scale:'F\u266f Natural Minor',notes:['F\u266f4','A4','C5','E\u266d5'],freqs:[369.99,440.00,523.25,622.25],dur:2.5},
+  {code:'1C13',name:'Tetanus',p:'bacterial',tr:'direct contact',sv:'severe',chord:'B\u266d min9',scale:'B\u266d Natural Minor',notes:['B\u266d3','D\u266d4','F4','A\u266d4','C5'],freqs:[233.08,277.18,349.23,415.30,523.25],dur:3.0},
+  {code:'1C1A',name:'Meningococcal meningitis',p:'bacterial',tr:'airborne',sv:'life-threatening',chord:'D maj \u266f11',scale:'D Lydian',notes:['D4','F\u266f4','A4','C\u266f5','G\u266f5'],freqs:[293.66,369.99,440.00,554.37,830.61],dur:3.0},
+  {code:'1A07',name:'Typhoid fever',p:'bacterial',tr:'foodborne',sv:'moderate',chord:'E sus2/7',scale:'E Major',notes:['E4','F\u266f4','B4','D5'],freqs:[329.63,369.99,493.88,587.33],dur:2.5},
+  {code:'1E51',name:'Hepatitis B',p:'viral',tr:'bloodborne',sv:'chronic',chord:'G\u266f aug7',scale:'G\u266f Whole-Tone',notes:['G\u266f3','C4','E4','G4'],freqs:[207.65,261.63,329.63,392.00],dur:3.0},
+  {code:'1F53',name:'Visceral leishmaniasis',p:'parasitic',tr:'vector-borne',sv:'life-threatening',chord:'A dim/maj7',scale:'A Double Harmonic',notes:['A3','C4','E\u266d4','G\u266f4'],freqs:[220.00,261.63,311.13,415.30],dur:3.0},
+  {code:'1D46',name:'Yellow fever',p:'viral',tr:'vector-borne',sv:'life-threatening',chord:'B dim9',scale:'B Natural Minor',notes:['B3','D4','F4','C5'],freqs:[246.94,293.66,349.23,523.25],dur:3.0},
+  {code:'1F23',name:'Candidiasis, invasive',p:'fungal',tr:'direct contact',sv:'moderate',chord:'D min7',scale:'D Dorian',notes:['D4','F4','A4','C5'],freqs:[293.66,349.23,440.00,523.25],dur:2.5},
+  {code:'1F20',name:'Aspergillosis, invasive',p:'fungal',tr:'airborne',sv:'severe',chord:'G Phrygian 9th',scale:'G Phrygian',notes:['G3','B\u266d3','D4','F4','A\u266d4'],freqs:[196.00,233.08,293.66,349.23,415.30],dur:3.0},
+  {code:'1F56',name:'Toxoplasmosis',p:'parasitic',tr:'foodborne',sv:'variable',chord:'C\u266f dim/maj7',scale:'C\u266f Double Harmonic',notes:['C\u266f4','E4','G4','C5'],freqs:[277.18,329.63,392.00,523.25],dur:2.5},
+  {code:'1F60',name:'Schistosomiasis',p:'parasitic',tr:'waterborne',sv:'chronic',chord:'F\u266f sus4',scale:'F\u266f Major',notes:['F\u266f4','B4','C\u266f5','E5'],freqs:[369.99,493.88,554.37,659.25],dur:2.5},
+  {code:'1B90',name:'Plague (Y. pestis)',p:'bacterial',tr:'vector-borne',sv:'life-threatening',chord:'C dim7',scale:'C Diminished',notes:['C4','E\u266d4','G\u266d4','A4'],freqs:[261.63,311.13,369.99,440.00],dur:2.5},
+  {code:'1C1G',name:'Lyme disease',p:'bacterial',tr:'vector-borne',sv:'chronic',chord:'B dim7',scale:'B Natural Minor',notes:['B3','D4','F4','A\u266d4'],freqs:[246.94,293.66,349.23,415.30],dur:3.0},
+  {code:'1E70',name:'Smallpox (Variola)',p:'viral',tr:'airborne',sv:'eradicated',chord:'A\u266d maj7',scale:'A\u266d Major',notes:['A\u266d3','C4','E\u266d4','G4'],freqs:[207.65,261.63,311.13,392.00],dur:3.0},
+  {code:'1D52',name:'SARS',p:'viral',tr:'airborne',sv:'severe',chord:'E\u266d min/maj9',scale:'E\u266d Harmonic Minor',notes:['E\u266d4','G\u266d4','B\u266d4','D4','F5'],freqs:[311.13,369.99,466.16,293.66,698.46],dur:3.0},
+];
+const COL={bacterial:'#5aaeff',viral:'#b48eff',fungal:'#3dd6a3',parasitic:'#ffb060',prion:'#ff7474'};
+let AC=null,analyser=null,reverb=null,alive=[];
+function initAC(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();analyser=AC.createAnalyser();analyser.fftSize=8192;analyser.smoothingTimeConstant=0.48;analyser.minDecibels=-100;analyser.maxDecibels=-20;analyser.connect(AC.destination);const sr=AC.sampleRate,ln=sr*3,buf=AC.createBuffer(2,ln,sr);for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<ln;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/ln,1.7);}reverb=AC.createConvolver();reverb.buffer=buf;reverb.connect(AC.destination);}
+function killNodes(){alive.forEach(n=>{try{n.stop();}catch(e){}});alive=[];}
+function playChord(d){initAC();if(AC.state==='suspended')AC.resume();killNodes();const t=AC.currentTime,dr=d.dur;const mg=AC.createGain();mg.gain.setValueAtTime(0,t);mg.gain.linearRampToValueAtTime(0.6,t+0.09);mg.gain.setValueAtTime(0.6,t+dr-1.0);mg.gain.linearRampToValueAtTime(0,t+dr);mg.connect(analyser);const rg=AC.createGain();rg.gain.value=0.22;rg.connect(reverb);const v=0.88/d.freqs.length;d.freqs.forEach((f,i)=>{const o1=AC.createOscillator(),o2=AC.createOscillator();o1.type='sine';o1.frequency.value=f;o2.type='triangle';o2.frequency.value=f*1.0014;const ng=AC.createGain();ng.gain.value=v;o1.connect(ng);o2.connect(ng);ng.connect(mg);ng.connect(rg);const st=t+i*0.044;o1.start(st);o2.start(st);o1.stop(t+dr+0.3);o2.stop(t+dr+0.3);alive.push(o1,o2);});}
+const sc=document.getElementById('specCanvas'),wc=document.getElementById('waveCanvas');
+const sctx=sc.getContext('2d'),wctx=wc.getContext('2d');
+let vizMode='spec',vizActive=false,raf=null;
+const LUT=new Uint8ClampedArray(256*3);
+(()=>{const stops=[[0,[8,0,8]],[.12,[28,8,68]],[.28,[96,18,120]],[.46,[188,42,72]],[.64,[238,110,24]],[.82,[252,202,80]],[1,[255,252,220]]];for(let i=0;i<256;i++){const t=i/255;for(let s=1;s<stops.length;s++){if(t<=stops[s][0]){const a=stops[s-1],b=stops[s],k=(t-a[0])/(b[0]-a[0]);LUT[i*3]=a[1][0]+k*(b[1][0]-a[1][0]);LUT[i*3+1]=a[1][1]+k*(b[1][1]-a[1][1]);LUT[i*3+2]=a[1][2]+k*(b[1][2]-a[1][2]);break;}}}})();
+function resizeC(){const W=sc.parentElement.offsetWidth||1,H=sc.parentElement.offsetHeight||320;const tmp=document.createElement('canvas');tmp.width=sc.width;tmp.height=sc.height;tmp.getContext('2d').drawImage(sc,0,0);sc.width=W;sc.height=H;wc.width=W;wc.height=H;sctx.fillStyle='#020408';sctx.fillRect(0,0,W,H);if(tmp.width>0)sctx.drawImage(tmp,0,0,W,H);}
+function drawSpec(){if(!vizActive||!analyser||vizMode!=='spec')return;const W=sc.width,H=sc.height;const blen=analyser.frequencyBinCount;const fpb=AC.sampleRate/analyser.fftSize;const mBin=Math.min(blen-1,Math.floor(1000/fpb));const fd=new Float32Array(blen);analyser.getFloatFrequencyData(fd);const img=sctx.getImageData(2,0,W-2,H);sctx.putImageData(img,0,0);const col=sctx.createImageData(2,H);const mn=analyser.minDecibels,mx=analyser.maxDecibels;for(let y=0;y<H;y++){const bin=Math.round((1-y/(H-1))*mBin);const db=fd[Math.max(0,Math.min(blen-1,bin))];const n=(db-mn)/(mx-mn);const idx=Math.round(Math.max(0,Math.min(255,n*255)));const p=y*2*4;col.data[p]=LUT[idx*3];col.data[p+1]=LUT[idx*3+1];col.data[p+2]=LUT[idx*3+2];col.data[p+3]=255;col.data[p+4]=col.data[p];col.data[p+5]=col.data[p+1];col.data[p+6]=col.data[p+2];col.data[p+7]=255;}sctx.putImageData(col,W-2,0);raf=requestAnimationFrame(drawSpec);}
+function drawWave(){if(!vizActive||!analyser||vizMode!=='wave')return;const W=wc.width,H=wc.height;const td=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(td);wctx.clearRect(0,0,W,H);wctx.fillStyle='#020408';wctx.fillRect(0,0,W,H);wctx.strokeStyle='rgba(80,160,255,.045)';wctx.lineWidth=1;for(let g=1;g<4;g++){wctx.beginPath();wctx.moveTo(0,H*g/4);wctx.lineTo(W,H*g/4);wctx.stroke();}for(let g=1;g<10;g++){wctx.beginPath();wctx.moveTo(W*g/10,0);wctx.lineTo(W*g/10,H);wctx.stroke();}wctx.strokeStyle='rgba(80,160,255,.1)';wctx.beginPath();wctx.moveTo(0,H/2);wctx.lineTo(W,H/2);wctx.stroke();[['rgba(57,255,106,.07)',10,16],['rgba(57,255,106,.2)',3.5,5],['rgba(200,255,215,.92)',1.5,0]].forEach(([c,lw,bl])=>{wctx.beginPath();wctx.strokeStyle=c;wctx.lineWidth=lw;wctx.shadowBlur=bl;wctx.shadowColor='#39ff6a';for(let x=0;x<W;x++){const idx=Math.floor(x*td.length/W);const y=((td[idx]/128)-1)*H*.42+H/2;x===0?wctx.moveTo(x,y):wctx.lineTo(x,y);}wctx.stroke();});wctx.shadowBlur=0;raf=requestAnimationFrame(drawWave);}
+function startViz(d){vizActive=true;document.getElementById('scIdle').style.display='none';const col=COL[d.p]||'#80c8ff';const oc=document.getElementById('ovChord');oc.textContent=d.chord+' \u00b7 '+d.name;oc.style.color=col;oc.classList.add('on');const os=document.getElementById('ovSub');os.textContent=d.scale+' \u00b7 '+d.notes.join(' \u00b7 ');os.classList.add('on');buildGuides(d);if(raf)cancelAnimationFrame(raf);if(vizMode==='spec')drawSpec();else drawWave();}
+function stopViz(){vizActive=false;document.getElementById('ovChord').classList.remove('on');document.getElementById('ovSub').classList.remove('on');document.getElementById('guides').innerHTML='';if(raf)cancelAnimationFrame(raf);let st=0;(function fade(){if(vizMode==='spec'){sctx.fillStyle='rgba(2,4,8,.05)';sctx.fillRect(0,0,sc.width,sc.height);}else{wctx.fillStyle='rgba(2,4,8,.2)';wctx.fillRect(0,0,wc.width,wc.height);}if(++st<60)requestAnimationFrame(fade);else{sctx.fillStyle='#020408';sctx.fillRect(0,0,sc.width,sc.height);wctx.clearRect(0,0,wc.width,wc.height);document.getElementById('scIdle').style.display='';}})();}
+function buildGuides(d){const el=document.getElementById('guides');el.innerHTML='';d.freqs.forEach((f,i)=>{if(f>1100)return;const fc=Math.min(f,1000);const pct=(1-fc/1000)*100;const col=COL[d.p]||'rgba(80,160,255,.6)';const ln=document.createElement('div');ln.className='g-line';ln.style.cssText='top:'+pct+'%;background:'+col+';opacity:.22;';const lb=document.createElement('div');lb.className='g-label';lb.style.cssText='top:'+pct+'%;color:'+col+';';lb.textContent=d.notes[i]+'  '+Math.round(f)+'Hz';el.appendChild(ln);el.appendChild(lb);});}
+function setViz(m){vizMode=m;if(raf)cancelAnimationFrame(raf);document.querySelectorAll('.viz-btn').forEach(b=>b.classList.toggle('act',b.dataset.v===m));if(m==='spec'){sc.style.display='block';wc.style.display='none';document.getElementById('guides').style.display='';if(vizActive)drawSpec();}else{sc.style.display='none';wc.style.display='block';document.getElementById('guides').style.display='none';if(vizActive)drawWave();}}
+document.querySelectorAll('.viz-btn').forEach(b=>b.addEventListener('click',()=>setViz(b.dataset.v)));
+function buildAxis(){const el=document.getElementById('freqAx');el.innerHTML='';[1000,800,600,400,200,0].forEach(f=>{const d=document.createElement('div');d.className='freq-tick';d.textContent=f>=1000?'1k':String(f);el.appendChild(d);});}
+let curCard=null,curTO=null;
+function buildCards(){const grid=document.getElementById('grid');grid.innerHTML='';DS.forEach(d=>{const card=document.createElement('div');card.className='card '+d.p;card.dataset.p=d.p;card.dataset.code=d.code;card.innerHTML='<div class="card-stripe"></div><div class="card-body"><div class="card-top"><span class="card-code">'+d.code+'</span><div class="card-btn"><svg viewBox="0 0 10 10"><polygon points="2,1 9,5 2,9"/></svg></div></div><div class="card-name">'+d.name+'</div><div class="card-chord">'+d.chord+'</div><div class="card-notes">'+d.notes.join(' \u00b7 ')+'</div><div class="card-scale">in '+d.scale+'</div><div class="card-tags"><span class="tag">'+d.p+'</span><span class="tag">'+d.tr+'</span><span class="tag">'+d.sv+'</span></div></div><div class="card-prog" id="pg-'+d.code+'"></div>';card.addEventListener('click',()=>{if(curCard){curCard.classList.remove('playing');const pp=document.getElementById('pg-'+curCard.dataset.code);if(pp){pp.style.transition='none';pp.style.width='0%';}clearTimeout(curTO);stopViz();}playChord(d);startViz(d);card.classList.add('playing');curCard=card;const pg=document.getElementById('pg-'+d.code);pg.style.transition='none';pg.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{pg.style.transition='width '+d.dur+'s linear';pg.style.width='100%';}));const np=document.getElementById('nowPl');np.textContent='\u266a  '+d.name+'  \u2014  '+d.chord;np.classList.add('on');curTO=setTimeout(()=>{card.classList.remove('playing');pg.style.transition='width .5s ease';pg.style.width='0%';if(curCard===card){curCard=null;np.textContent='\u2014 no signal \u2014';np.classList.remove('on');stopViz();}},d.dur*1000);});grid.appendChild(card);});}
+function initFilters(){document.querySelectorAll('.fb').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));b.classList.add('on');const t=b.dataset.t;document.querySelectorAll('.card').forEach(c=>c.style.display=(t==='all'||c.dataset.p===t)?'':'none');}));}
+document.getElementById('enterBtn').addEventListener('click',()=>{const lnd=document.getElementById('landing'),ap=document.getElementById('app');ap.classList.add('on');lnd.classList.add('out');setTimeout(()=>{lnd.style.display='none';},850);setTimeout(resizeC,100);});
+document.getElementById('backBtn').addEventListener('click',()=>{const lnd=document.getElementById('landing');lnd.style.display='';killNodes();if(curCard){curCard.classList.remove('playing');curCard=null;}clearTimeout(curTO);if(vizActive)stopViz();const np=document.getElementById('nowPl');np.textContent='\u2014 no signal \u2014';np.classList.remove('on');requestAnimationFrame(()=>lnd.classList.remove('out'));});
+window.addEventListener('load',()=>{buildAxis();buildCards();initFilters();});
+window.addEventListener('resize',resizeC);
+</script>
+</body>
+</html>
